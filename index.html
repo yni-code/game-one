@@ -3,100 +3,146 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Game One — Pilih Game</title>
+<title>GAME ONE — Pilih Game</title>
 <meta name="description" content="Kumpulan game: Kuis Tebak Logo, Super Prans, Burung Prans, Capit Boneka 3D, Duel Istana.">
 <style>
   * { margin:0; padding:0; box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
-  body {
-    font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
-    background: radial-gradient(120% 90% at 50% 0%, #14532d 0%, #052e16 55%, #02120a 100%);
-    color:#f0fdf4; min-height:100vh; padding:28px 16px 40px;
+  :root{
+    --paper:#f6ecd7; --ink:#16130e; --red:#e63b2e; --yellow:#ffc61a;
+    --blue:#2456e6; --green:#0d9b57; --pink:#ff8fb2; --purple:#7b4fe0;
   }
-  .wrap { max-width:640px; margin:0 auto; }
-  header { text-align:center; margin-bottom:26px; }
-  .badge { display:inline-block; background:#16a34a; color:#fff; font-weight:800; font-size:12px;
-    letter-spacing:.14em; padding:5px 14px; border-radius:999px; text-transform:uppercase; }
-  h1 { font-size:clamp(34px,8vw,52px); font-weight:900; line-height:1.05; margin:12px 0 8px; }
-  h1 .accent { color:#4ade80; }
-  .sub { color:#bbf7d0; font-size:15px; }
-  .grid { display:grid; grid-template-columns:1fr; gap:14px; }
-  @media (min-width:560px){ .grid{ grid-template-columns:1fr 1fr; } .card.featured{ grid-column:1 / -1; } }
-  .card {
-    display:flex; gap:14px; align-items:center; text-decoration:none; color:inherit;
-    background:rgba(255,255,255,.06); border:1px solid rgba(255,255,255,.12);
-    border-radius:20px; padding:18px; transition:transform .15s, background .15s, border-color .15s;
+  body{
+    font-family:"Arial Black", system-ui, -apple-system, "Segoe UI", sans-serif;
+    background:
+      radial-gradient(circle at 1px 1px, rgba(22,19,14,.16) 1.4px, transparent 0) 0 0/22px 22px,
+      var(--paper);
+    color:var(--ink); min-height:100vh; padding:22px 14px 0; overflow-x:hidden;
   }
-  .card:hover, .card:active { transform:translateY(-2px); background:rgba(255,255,255,.1); border-color:#4ade80; }
-  .icon { font-size:40px; width:64px; height:64px; flex:0 0 64px; display:flex; align-items:center; justify-content:center;
-    background:rgba(0,0,0,.28); border-radius:16px; }
-  .card.featured .icon { font-size:48px; width:76px; height:76px; flex-basis:76px; }
-  .name { font-size:19px; font-weight:800; line-height:1.2; }
-  .card.featured .name { font-size:23px; }
-  .desc { color:#bbf7d0; font-size:13.5px; line-height:1.45; margin-top:4px; }
-  .play { margin-left:auto; flex:0 0 auto; background:#16a34a; color:#fff; font-weight:800; font-size:13px;
-    padding:9px 16px; border-radius:999px; }
-  .tag { display:inline-block; background:#facc15; color:#422006; font-size:10.5px; font-weight:900;
-    letter-spacing:.08em; padding:2px 8px; border-radius:999px; vertical-align:2px; margin-left:6px; }
-  footer { text-align:center; color:#86efac; font-size:12.5px; margin-top:28px; opacity:.75; }
+  .wrap{ max-width:680px; margin:0 auto; }
+  header{ position:relative; padding:8px 2px 20px; }
+  .kicker{
+    display:inline-block; background:var(--ink); color:var(--paper);
+    font-size:11px; letter-spacing:.28em; padding:6px 12px 5px; transform:rotate(-1.5deg);
+  }
+  h1{
+    font-size:clamp(56px,15vw,104px); line-height:.88; letter-spacing:-.02em;
+    text-transform:uppercase; margin-top:14px;
+  }
+  h1 .outline{
+    color:transparent; -webkit-text-stroke:3px var(--ink);
+  }
+  h1 .red{ color:var(--red); }
+  .burst{
+    position:absolute; right:2px; top:44px; width:104px; height:104px;
+    background:var(--yellow); border:3px solid var(--ink); border-radius:50%;
+    display:flex; align-items:center; justify-content:center; text-align:center;
+    font-size:15px; line-height:1.15; transform:rotate(10deg);
+    box-shadow:4px 4px 0 var(--ink); padding:10px;
+  }
+  .sub{
+    font-family:system-ui,sans-serif; font-weight:700; font-size:15px; margin-top:14px; max-width:340px; line-height:1.45;
+  }
+  .list{ display:flex; flex-direction:column; gap:16px; padding-bottom:30px; }
+  .row{
+    display:flex; align-items:stretch; gap:0; text-decoration:none; color:var(--ink);
+    background:#fffdf6; border:3px solid var(--ink); box-shadow:6px 6px 0 var(--ink);
+    transition:transform .12s, box-shadow .12s;
+  }
+  .row:hover{ transform:translate(-2px,-2px); box-shadow:9px 9px 0 var(--ink); }
+  .row:active{ transform:translate(3px,3px); box-shadow:2px 2px 0 var(--ink); }
+  .num{
+    flex:0 0 58px; display:flex; align-items:center; justify-content:center;
+    font-size:22px; border-right:3px solid var(--ink); color:#fff;
+    text-shadow:2px 2px 0 rgba(0,0,0,.35);
+  }
+  .row:nth-child(1) .num{ background:var(--green); }
+  .row:nth-child(2) .num{ background:var(--red); }
+  .row:nth-child(3) .num{ background:var(--blue); }
+  .row:nth-child(4) .num{ background:var(--purple); }
+  .row:nth-child(5) .num{ background:#e07b00; }
+  .body{ flex:1; padding:14px 14px 13px; min-width:0; }
+  .name{ font-size:clamp(21px,5.6vw,30px); line-height:1.02; text-transform:uppercase; letter-spacing:-.01em; }
+  .desc{ font-family:system-ui,sans-serif; font-weight:600; font-size:13.5px; line-height:1.45; margin-top:6px; color:#3d382e; }
+  .new{
+    display:inline-block; background:var(--red); color:#fff; font-size:10px; letter-spacing:.14em;
+    padding:3px 8px 2px; margin-left:8px; vertical-align:4px; transform:rotate(-2deg);
+    border:2px solid var(--ink);
+  }
+  .go{
+    flex:0 0 54px; display:flex; align-items:center; justify-content:center;
+    font-size:26px; border-left:3px dashed rgba(22,19,14,.35);
+  }
+  .marquee{
+    margin:6px -14px 0; background:var(--ink); color:var(--yellow);
+    overflow:hidden; white-space:nowrap; padding:10px 0;
+    font-size:14px; letter-spacing:.18em; text-transform:uppercase;
+  }
+  .marquee span{ display:inline-block; padding-right:28px; animation:slide 16s linear infinite; }
+  @keyframes slide{ from{ transform:translateX(0);} to{ transform:translateX(-50%);} }
+  @media (max-width:430px){
+    .burst{ width:84px; height:84px; font-size:12.5px; top:30px; }
+    .num{ flex-basis:48px; font-size:19px; }
+    .go{ flex-basis:44px; }
+  }
 </style>
 </head>
 <body>
 <div class="wrap">
   <header>
-    <span class="badge">🎮 Game One</span>
-    <h1>Pilih <span class="accent">Game</span>-mu</h1>
-    <p class="sub">Lima game, satu link. Tap buat main!</p>
+    <span class="kicker">★ ARCADE ★</span>
+    <div class="burst">5 GAME<br>1 LINK!</div>
+    <h1>Game<br><span class="outline">One</span><span class="red">!</span></h1>
+    <p class="sub">Pilih gamenya, langsung main. Nggak pakai ribet, nggak pakai install.</p>
   </header>
 
-  <div class="grid">
-    <a class="card featured" href="kuis-tebak-logo.html">
-      <div class="icon">🛡️</div>
-      <div>
-        <div class="name">Kuis Tebak Logo<span class="tag">BARU</span></div>
-        <div class="desc">Tebak klub Liga Indonesia dari potongan logonya. Main sendiri atau main regu bareng teman pakai QR code!</div>
+  <nav class="list">
+    <a class="row" href="kuis-tebak-logo.html">
+      <div class="num">01</div>
+      <div class="body">
+        <div class="name">Kuis Tebak Logo<span class="new">BARU</span></div>
+        <div class="desc">Tebak klub Liga Indonesia dari potongan logonya. Main sendiri atau regu bareng teman pakai QR!</div>
       </div>
-      <span class="play">MAIN ▶</span>
+      <div class="go">→</div>
     </a>
 
-    <a class="card" href="super.html">
-      <div class="icon">🦸</div>
-      <div>
+    <a class="row" href="super.html">
+      <div class="num">02</div>
+      <div class="body">
         <div class="name">Super Prans</div>
-        <div class="desc">Terbang ambil bolanya, kumpulin poin, hindari burung dan bom!</div>
+        <div class="desc">Terbang ambil bolanya, kumpulin poin, hindari burung dan bom.</div>
       </div>
-      <span class="play">MAIN ▶</span>
+      <div class="go">→</div>
     </a>
 
-
-    <a class="card" href="flappyv2.html">
-      <div class="icon">🕊️</div>
-      <div>
+    <a class="row" href="flappyv2.html">
+      <div class="num">03</div>
+      <div class="body">
         <div class="name">Burung Prans</div>
-        <div class="desc">Tap buat terbang, jangan nabrak pipa!</div>
+        <div class="desc">Tap buat terbang, jangan nabrak pipa. Sesimpel itu, sesusah itu.</div>
       </div>
-      <span class="play">MAIN ▶</span>
+      <div class="go">→</div>
     </a>
 
-    <a class="card" href="capit.html">
-      <div class="icon">🧸</div>
-      <div>
+    <a class="row" href="capit.html">
+      <div class="num">04</div>
+      <div class="body">
         <div class="name">Capit Boneka 3D</div>
-        <div class="desc">Mesin capit boneka 3D — arahkan, drop, dapat bonekanya!</div>
+        <div class="desc">Mesin capit boneka 3D — arahkan, drop, bawa pulang bonekanya.</div>
       </div>
-      <span class="play">MAIN ▶</span>
+      <div class="go">→</div>
     </a>
 
-    <a class="card" href="duel.html">
-      <div class="icon">⚔️</div>
-      <div>
+    <a class="row" href="duel.html">
+      <div class="num">05</div>
+      <div class="body">
         <div class="name">Duel Istana</div>
-        <div class="desc">John vs Husein. Lawan CPU atau 2 pemain, menang 2 ronde!</div>
+        <div class="desc">John vs Husein. Lawan CPU atau 2 pemain, menang 2 ronde.</div>
       </div>
-      <span class="play">MAIN ▶</span>
+      <div class="go">→</div>
     </a>
-  </div>
-
-  <footer>game-one · dibuat buat seru-seruan 🏆</footer>
+  </nav>
 </div>
+
+<div class="marquee"><span>★ Main sekarang ★ Kuis Tebak Logo ★ Super Prans ★ Burung Prans ★ Capit Boneka ★ Duel Istana ★ Main sekarang ★ Kuis Tebak Logo ★ Super Prans ★ Burung Prans ★ Capit Boneka ★ Duel Istana&nbsp;</span></div>
 </body>
 </html>

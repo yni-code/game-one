@@ -401,6 +401,10 @@
   .waiting{
     text-align:center; color:var(--muted); font-weight:700; line-height:1.6; padding:10px 0 2px;
   }
+  .regu-notice{
+    margin-top:18px; background:var(--surface); border:2px solid var(--gold);
+    border-radius:16px; padding:14px 18px; font-weight:700; line-height:1.55;
+  }
   .countdown-box{
     margin-top:22px; text-align:center; color:#fff; border-radius:22px; padding:44px 20px;
     background:
@@ -468,6 +472,8 @@
       <div class="tiles" id="heroTiles" aria-hidden="true"></div>
     </div>
 
+
+    <div class="regu-notice" id="reguNotice" hidden role="status"></div>
 
     <div class="name-card" id="nameCard">
       <h2>Siapa namamu?</h2>
@@ -1294,6 +1300,65 @@ function reguSetName(name){
   refreshHomeGate();
 }
 
+/* ---------- sesi room pemain: HP ke-close = balik lagi ke room ----------
+   Begitu host menerima seorang pemain, sesi room-nya disimpan di HP itu
+   sendiri (localStorage): kode room, player_id, username, peran, waktu
+   join dan terakhir aktif. Halaman dibuka lagi — tab ditutup, browser
+   ditutup, refresh, atau cuma buka link kuis biasa tanpa ?room= — sesi
+   yang belum kedaluwarsa (2 jam) langsung disambungkan kembali ke room
+   yang sama tanpa isi username lagi. Host mengenali player_id yang sama,
+   jadi nama tidak dobel dan skor/jawaban terkunci dipertahankan.
+   Sesi dibersihkan kalau pemain sengaja keluar, host menutup room, room
+   tidak menjawab dalam batas tunggu, atau link ?room= lain dibuka. */
+var REGU_SESSION_KEY = "kuis_regu_room";
+var REGU_SESSION_TTL_MS = 2 * 60 * 60 * 1000;
+function reguClearSession(){
+  try { localStorage.removeItem(REGU_SESSION_KEY); } catch(e){}
+}
+function reguSaveSession(){
+  if (!regu || regu.role !== "player" || !regu.joined || regu.leaving) return;
+  lsSet(REGU_SESSION_KEY, JSON.stringify({
+    code: regu.code, pid: playerId, name: regu.name || username,
+    role: "player", joinedAt: regu.sessionJoinedAt || Date.now(),
+    lastActive: Date.now()
+  }));
+}
+function reguReadSession(){
+  var raw = null;
+  try { raw = JSON.parse(lsGet(REGU_SESSION_KEY) || "null"); } catch(e){}
+  if (!raw || typeof raw !== "object") return null;
+  var code = String(raw.code || "").toUpperCase().replace(/[^A-Z0-9]/g, "");
+  /* sesi format lama cuma {code, at}: lengkapi dari identitas HP ini */
+  var lastActive = Number(raw.lastActive || raw.at) || 0;
+  var session = {
+    code: code,
+    pid: reguValidPid(raw.pid) ? raw.pid : playerId,
+    name: String(raw.name || username || "").trim().slice(0, 14),
+    joinedAt: Number(raw.joinedAt) || lastActive || Date.now(),
+    lastActive: lastActive
+  };
+  if (code.length !== 5 || !session.name || (raw.role && raw.role !== "player") ||
+      !lastActive || Date.now() - lastActive > REGU_SESSION_TTL_MS){
+    reguClearSession();
+    return null;
+  }
+  return session;
+}
+function reguHomeNotice(msg){
+  show("home");
+  var n = $("reguNotice");
+  if (n){ n.textContent = msg; n.hidden = false; }
+}
+function reguStartAutoRejoin(session){
+  if (session.pid && session.pid !== playerId){
+    playerId = session.pid;               /* identitas yang sama seperti sebelum ke-close */
+    lsSet("kuis_pid", playerId);
+  }
+  reguSetName(session.name);
+  reguJoinRoom(session.code, session.name, { auto: true, joinedAt: session.joinedAt });
+}
+window.addEventListener("pagehide", reguSaveSession);
+
 /* ---------- layar menu / buat / join ---------- */
 function reguShowMenu(){
   reguCleanup();
@@ -1431,6 +1496,7 @@ function reguCleanup(){
   if (r.tickId) clearInterval(r.tickId);
   if (r.watchId) clearInterval(r.watchId);
   if (r.helloId) clearInterval(r.helloId);
+  if (r.giveUpId) clearTimeout(r.giveUpId);
   (r.hostTimers || []).forEach(clearTimeout);
   if (r.channel && reguSb){ try { reguSb.removeChannel(r.channel); } catch(e){} }
 }
@@ -1451,7 +1517,8 @@ function reguOpenChannel(code, role, name, onSubscribed){
   regu = {
     role: role, code: code, name: name, channel: null, state: null,
     renderKey: "", lobbySig: "", myChoice: null, myKey: "",
-    tickId: null, watchId: null, helloId: null, hostTimers: [],
+    tickId: null, watchId: null, helloId: null, giveUpId: null, hostTimers: [],
+    autoRejoin: false, leaving: false, sessionJoinedAt: 0,
     joined: false, confirmed: role !== "host", host: null,
     lastHostSeen: Date.now(), answeredCount: 0, answeredTotal: 0
   };
@@ -1461,11 +1528,20 @@ function reguOpenChannel(code, role, name, onSubscribed){
   regu.channel = ch;
   ch.on("broadcast", { event: "state" }, function(m){
     if (!regu || regu.role !== "player") return;
+    var payload = m.payload || {};
+    /* baru dianggap masuk kalau host benar-benar mencantumkan player_id
+       kita — siaran state buat pemain lain tidak boleh "menarik" kita
+       masuk, dan sesi hanya disimpan setelah join sungguhan */
+    var inRoom = Array.isArray(payload.players) && payload.players.some(function(p){
+      return p && p.pid === playerId;
+    });
+    if (!inRoom) return;
     regu.joined = true;
     regu.lastHostSeen = Date.now();
     if (regu.helloId){ clearInterval(regu.helloId); regu.helloId = null; }
-    lsSet("kuis_regu_room", JSON.stringify({ code: regu.code, at: Date.now() }));
-    reguApplyState(m.payload);
+    if (regu.giveUpId){ clearTimeout(regu.giveUpId); regu.giveUpId = null; }
+    reguSaveSession();
+    reguApplyState(payload);
   });
   ch.on("broadcast", { event: "progress" }, function(m){
     if (!regu || regu.role !== "player" || !regu.state) return;
@@ -1480,7 +1556,17 @@ function reguOpenChannel(code, role, name, onSubscribed){
     if (!regu || regu.role !== "player" || m.payload.to !== playerId) return;
     var reason = m.payload.reason;
     var codeNow = regu.code;
+    var wasAuto = regu.autoRejoin;
     reguCleanup();
+    if (wasAuto){
+      /* sesi tersimpan sudah tidak berlaku di room itu: bersihkan dan
+         pulang, jangan mencoba menyambung lagi setiap halaman dibuka */
+      reguClearSession();
+      reguHomeNotice(reason === "started"
+        ? "Room sebelumnya (" + codeNow + ") sudah berjalan dan kamu tidak lagi terdaftar di ronde itu, jadi kamu tidak disambungkan kembali. Tunggu host selesai dan menekan Main Lagi, lalu join lagi dengan kode yang sama."
+        : "Room sebelumnya (" + codeNow + ") sudah tidak bisa dimasuki lagi, jadi sesi lamanya sudah dibersihkan. Bikin room baru atau join dengan kode baru ya.");
+      return;
+    }
     if (reason === "started")
       reguShowMessage("Room " + codeNow + " sudah mulai",
         "Ronde-nya sedang berjalan, jadi kamu belum bisa ikut. Tunggu host selesai lalu menekan Main Lagi, habis itu join lagi dengan kode yang sama.", "Coba lagi");
@@ -1497,6 +1583,10 @@ function reguOpenChannel(code, role, name, onSubscribed){
   ch.on("broadcast", { event: "hello" }, function(m){
     if (!regu || regu.role !== "host" || !regu.host) return;
     reguHostHello(m.payload);
+  });
+  ch.on("broadcast", { event: "bye" }, function(m){
+    if (!regu || regu.role !== "host" || !regu.host) return;
+    reguHostBye(m.payload);
   });
   ch.on("broadcast", { event: "answer" }, function(m){
     if (!regu || regu.role !== "host" || !regu.host) return;
@@ -1557,23 +1647,31 @@ function reguPresenceSync(){
 function reguRoomEnded(){
   var code = regu ? regu.code : "";
   reguCleanup();
-  try { localStorage.removeItem("kuis_regu_room"); } catch(e){}
+  reguClearSession();
   reguShowMessage("Room " + code + " berakhir",
     "Host sudah keluar, jadi room-nya ditutup. Bikin room baru kalau mau main lagi.", "Ke menu regu");
 }
 
 function reguLeave(){
-  if (regu && regu.role === "host") reguSend("host-bye", { code: regu.code });
   var was = regu;
+  if (!was){ show("home"); return; }
+  was.leaving = true;
+  if (was.role === "host") reguSend("host-bye", { code: was.code });
+  else {
+    /* keluar sengaja (termasuk dari podium) bukan ke-close: host diberi
+       tahu dan sesi di HP ini dihapus, jadi tidak ditarik balik lagi */
+    reguSend("bye", { pid: playerId });
+    reguClearSession();
+  }
   setTimeout(function(){
     if (regu === was) reguCleanup();
     show("home");
-  }, was && was.role === "host" ? 250 : 0);
-  if (!was || was.role !== "host"){ reguCleanup(); show("home"); }
+  }, 250); /* beri broadcast-nya waktu terkirim dulu */
 }
 
 /* ---------- host ---------- */
 function reguCreateRoom(mode, count, attempt){
+  reguClearSession(); /* jadi host room baru = sesi pemain lama selesai */
   var code = reguNewCode();
   var ok = reguOpenChannel(code, "host", "", function(){
     /* tunggu sebentar: kalau kode ini kebetulan sudah dipakai host lain,
@@ -1628,9 +1726,31 @@ function reguHostHello(p){
       host: false, online: true, score: 0, totalMs: 0
     };
   } else {
-    existing.online = true; /* refresh / rejoin: skor dan namanya tetap */
+    /* HP ke-close lalu balik / refresh: player_id sama, jadi bukan pemain
+       baru — nama, skor, dan jawaban terkuncinya tetap, lalu snapshot
+       fase yang sedang berjalan dikirim ulang di bawah */
+    existing.online = true;
+    existing.left = false;
   }
   reguHostPublish();
+}
+
+function reguHostBye(p){
+  if (!p || !reguValidPid(p.pid)) return;
+  var h = regu.host;
+  if (!h.players[p.pid]) return;
+  if (h.phase === "lobby"){
+    delete h.players[p.pid]; /* keluar sengaja dari lobby: benar-benar keluar */
+    reguHostPublish();
+    return;
+  }
+  /* di tengah ronde/podium skornya tetap di klasemen, tapi ditandai sudah
+     keluar supaya tidak ikut ronde berikutnya. Beda dengan HP ke-close:
+     yang itu tidak mengirim bye, cuma offline dan boleh balik lagi. */
+  h.players[p.pid].online = false;
+  h.players[p.pid].left = true;
+  if (h.phase === "question"){ reguHostProgress(); reguHostMaybeEndQuestion(); }
+  else if (h.phase === "final") reguHostPublish();
 }
 
 function reguStandings(players){
@@ -1655,6 +1775,12 @@ function reguHostSnapshot(){
     hostPid: playerId, players: players, standings: reguStandings(players),
     question: q ? { club: q.club, v: q.v, options: q.options } : null,
     results: h.phase === "reveal" ? h.results : null,
+    /* pilihan yang sudah terkunci soal ini, supaya pemain yang baru
+       menyambung kembali melihat jawabannya tetap terkunci dan tidak
+       bisa menjawab ulang (klien hanya memakai pilihannya sendiri) */
+    answers: h.phase === "question" ? Object.keys(h.answers).reduce(function(out, pid){
+      out[pid] = h.answers[pid].choice; return out;
+    }, {}) : null,
     answered: Object.keys(h.answers).length,
     answeredTotal: Math.max(onlineCount, Object.keys(h.answers).length),
     remainingMs: h.phase === "question" ? Math.max(0, h.deadline - Date.now())
@@ -1682,11 +1808,13 @@ function reguHostClearTimers(){
 function reguHostStartRound(){
   var h = regu.host;
   if (h.phase !== "lobby") return;
-  /* yang sudah keluar dari lobby tidak ikut ronde ini */
+  /* yang sengaja keluar tidak ikut; yang cuma offline (HP ke-close di
+     lobby) TETAP terdaftar — pas dia buka lagi, dia langsung masuk ke
+     soal yang sedang berjalan, bukan ditolak "sudah mulai" */
   Object.keys(h.players).forEach(function(pid){
-    if (!h.players[pid].online) delete h.players[pid];
+    if (h.players[pid].left) delete h.players[pid];
   });
-  if (!Object.keys(h.players).length) return; /* minimal 1 pemain join dulu */
+  if (!Object.keys(h.players).some(function(pid){ return h.players[pid].online; })) return;
   Object.keys(h.players).forEach(function(pid){
     h.players[pid].score = 0; h.players[pid].totalMs = 0;
   });
@@ -1815,42 +1943,64 @@ function reguHostPlayAgain(){
   reguHostClearTimers();
   h.phase = "lobby"; h.qIdx = 0; h.answers = {}; h.results = null; h.questions = [];
   Object.keys(h.players).forEach(function(pid){
+    if (h.players[pid].left){ delete h.players[pid]; return; }
     h.players[pid].score = 0; h.players[pid].totalMs = 0;
   });
   reguHostPublish();
 }
 
-/* ---------- pemain: join ---------- */
-function reguJoinRoom(code, name){
+/* ---------- pemain: join / sambung kembali ---------- */
+function reguJoinRoom(code, name, opts){
+  opts = opts || {};
+  var auto = !!opts.auto;
   var ok = reguOpenChannel(code, "player", name, function(){
     regu.channel.track({ pid: playerId, name: name, host: false });
-    var tries = 0;
     function hello(){
       if (!regu || regu.joined) return;
-      tries++;
       reguSend("hello", { pid: playerId, name: name });
-      if (tries >= 5){
-        clearInterval(regu.helloId); regu.helloId = null;
-        setTimeout(function(){
-          if (!regu || regu.joined) return;
-          reguCleanup();
-          reguShowMessage("Room " + code + " tidak ditemukan",
-            "Tidak ada host yang menjawab dengan kode itu. Cek lagi kodenya (5 karakter, tanpa angka 0 dan 1), atau minta host membuka room-nya dulu.", "Coba kode lain");
-        }, 1200);
-      }
     }
     hello();
-    regu.helloId = setInterval(hello, 1400);
-    /* host hilang lama (keluar / refresh / koneksi putus) = room berakhir */
+    regu.helloId = setInterval(hello, 1200);
+    /* Batas tunggu yang tegas: room yang host-nya sudah pergi tidak akan
+       pernah menjawab, jadi jangan menggantung di layar menyambung. */
+    regu.giveUpId = setTimeout(function(){
+      if (!regu || regu.joined) return;
+      reguCleanup();
+      if (auto){
+        reguClearSession();
+        reguHomeNotice("Room sebelumnya (" + code + ") sudah selesai atau host-nya sudah keluar, jadi kamu tidak disambungkan lagi ke sana. Mau main lagi? Bikin room baru atau join dengan kode baru.");
+      } else {
+        reguShowMessage("Room " + code + " tidak ditemukan",
+          "Tidak ada host yang menjawab dengan kode itu. Cek lagi kodenya (5 karakter, tanpa angka 0 dan 1), atau minta host membuka room-nya dulu.", "Coba kode lain");
+      }
+    }, auto ? 9500 : 8500);
+    /* host hilang lama (keluar / refresh / koneksi putus) = room berakhir;
+       selama sesi hidup, cap waktu sesi tersimpan terus diperbarui */
     regu.watchId = setInterval(function(){
       if (!regu || !regu.joined) return;
+      reguSaveSession();
       if (reguPresenceList().some(function(p){ return p.host; })) regu.lastHostSeen = Date.now();
       else if (Date.now() - regu.lastHostSeen > 9000) reguRoomEnded();
     }, 2000);
   });
   if (!ok) return;
+  regu.autoRejoin = auto;
+  regu.sessionJoinedAt = opts.joinedAt || Date.now();
   show("regu");
-  reguBody().innerHTML = '<div class="regu-card"><p class="waiting">Mencari room ' + reguEsc(code) + '…</p></div>';
+  if (auto){
+    reguBody().innerHTML =
+      '<div class="regu-card"><h3>🔄 Menyambung kembali ke room ' + reguEsc(code) + '…</h3>' +
+      '<p class="sub">Kamu tadi masih di room ini, ' + reguEsc(name) + '. Sebentar ya — kamu langsung ' +
+      'dimasukkan lagi ke lobby atau soal yang sedang berjalan, poinmu tetap.</p>' +
+      '<div class="regu-actions"><button class="btn ghost" id="rCancelRejoin" type="button">Batal — ke halaman awal</button></div></div>';
+    $("rCancelRejoin").addEventListener("click", function(){
+      reguCleanup();
+      reguClearSession();
+      show("home");
+    });
+  } else {
+    reguBody().innerHTML = '<div class="regu-card"><p class="waiting">Mencari room ' + reguEsc(code) + '…</p></div>';
+  }
 }
 
 /* ---------- render state (host & pemain pakai layar yang sama) ---------- */
@@ -1916,6 +2066,14 @@ function reguSanitizeState(raw){
       };
     });
   }
+  var answers = null;
+  if (raw.phase === "question" && raw.answers && typeof raw.answers === "object"){
+    answers = {};
+    players.forEach(function(p){
+      if (raw.answers[p.pid] !== null && raw.answers[p.pid] !== undefined)
+        answers[p.pid] = reguInt(raw.answers[p.pid], 0, 3, 0);
+    });
+  }
   return {
     code: regu.code, /* room kita sendiri, bukan klaim pengirim */
     mode: raw.mode, phase: raw.phase,
@@ -1925,7 +2083,7 @@ function reguSanitizeState(raw){
     total: reguInt(raw.total, 1, CLUBS.length, 10),
     hostPid: reguValidPid(raw.hostPid) ? raw.hostPid : "",
     players: players, standings: standings,
-    question: question, results: results,
+    question: question, results: results, answers: answers,
     answered: reguInt(raw.answered, 0, REGU_MAX_PLAYERS, 0),
     answeredTotal: reguInt(raw.answeredTotal, 0, REGU_MAX_PLAYERS, players.length),
     remainingMs: reguInt(raw.remainingMs, 0, 15000, 0)
@@ -1989,7 +2147,8 @@ function reguRenderLobby(state){
         '</div>'
       : '<div class="regu-card"><span class="field-label" style="text-align:center">Kamu sudah di room</span>' +
         '<div class="room-code" id="rRoomCode">' + reguEsc(state.code) + '</div>' +
-        '<p class="waiting">Menunggu host memulai… Siapkan jempolmu, 8 detik per soal ⏱️</p></div>') +
+        '<p class="waiting">Menunggu host memulai… Siapkan jempolmu, 8 detik per soal ⏱️<br>' +
+        'HP ke-close di tengah main? Buka lagi link kuisnya — kamu otomatis balik ke room ini.</p></div>') +
     '<div class="regu-card"><h3>Pemain (' + online + ' online' +
       (state.players.length !== online ? ' dari ' + state.players.length : '') + ')</h3>' +
       '<p class="sub">' + (isHost
@@ -2063,6 +2222,11 @@ function reguRenderQuestion(state){
   var club = CLUBS[state.question.club];
   var key = state.round + "|" + state.qIdx;
   if (regu.myKey !== key){ regu.myKey = key; regu.myChoice = null; }
+  /* baru menyambung kembali dan host sudah punya jawaban kita soal ini:
+     tetap terkunci, tidak ada kesempatan menjawab ulang */
+  if (regu.role === "player" && state.answers &&
+      state.answers[playerId] !== null && state.answers[playerId] !== undefined)
+    regu.myChoice = state.answers[playerId];
   var remaining = Math.max(0, Math.min(QUESTION_MS, state.remainingMs == null ? QUESTION_MS : state.remainingMs));
   var deadline = Date.now() + remaining;
   var startedLocal = deadline - QUESTION_MS; /* rejoin di tengah soal: waktu jawab tetap jujur */
@@ -2082,7 +2246,8 @@ function reguRenderQuestion(state){
         '<p class="q-label">Ini bagian dari logo klub ' + reguEsc(LEAGUE_LABEL[club.league]) + ' yang mana?</p>' +
         '<div class="options" id="rOptions"></div>' +
         '<div class="lock-note" id="rLockNote">' +
-          (regu.role === "host" ? '🎤 Kamu presenter — pilihan ini cuma pajangan, pemain menjawab dari HP masing-masing.<br>' : '') +
+          (regu.role === "host" ? '🎤 Kamu presenter — pilihan ini cuma pajangan, pemain menjawab dari HP masing-masing.<br>'
+            : regu.myChoice !== null ? '🔒 Jawabanmu sudah terkunci, menunggu pemain lain…<br>' : '') +
           '<span class="answered-count" id="rAnswered"></span></div>' +
       '</div></div>';
   reguPaintProgress();
@@ -2095,6 +2260,10 @@ function reguRenderQuestion(state){
     var mark = document.createElement("span"); mark.className = "mark"; mark.setAttribute("aria-hidden", "true");
     b.appendChild(label); b.appendChild(mark);
     if (regu.role === "host"){ b.disabled = true; box.appendChild(b); return; } /* host tidak menjawab */
+    if (regu.myChoice !== null){ /* terkunci sejak sebelum terputus */
+      b.disabled = true;
+      b.classList.add(i === regu.myChoice ? "picked" : "dim");
+    }
     b.addEventListener("click", function(){
       if (!regu || regu.role === "host" || regu.myChoice !== null || Date.now() >= deadline) return;
       regu.myChoice = i;
@@ -2270,21 +2439,25 @@ $("soloChoiceBtn").addEventListener("click", function(){
   $("modeTitle").scrollIntoView({ behavior: "smooth", block: "start" });
 });
 
-/* Scan QR / buka link join (?room=AB3K9): langsung ke form join room itu.
-   Kalau barusan main di room yang sama (refresh di tengah ronde) dan
-   username sudah tersimpan, langsung rejoin — host mengenali player_id
-   yang sama dan mengirim soal yang sedang berjalan. */
+/* Pintu masuk saat halaman dibuka:
+   1. Link ?room=KODE yang beda dari sesi tersimpan menang — sesi lama
+      dibuang, yang dibuka form join room baru itu.
+   2. ?room= yang sama dengan sesi, ATAU link kuis biasa tanpa parameter
+      sama sekali tapi ada sesi room yang belum kedaluwarsa: langsung
+      menyambung kembali ke room itu. Ini kasus HP ke-close lalu buka
+      lagi link kuisnya — dulu di sini dia mendarat di halaman awal.
+   3. Tidak ada sesi: halaman awal seperti biasa. */
 (function(){
   var code = "";
   try { code = (new URLSearchParams(location.search).get("room") || "").toUpperCase().replace(/[^A-Z0-9]/g, ""); } catch(e){}
-  if (code.length !== 5) return;
-  var saved = null;
-  try { saved = JSON.parse(lsGet("kuis_regu_room") || "null"); } catch(e){}
-  if (username && saved && saved.code === code && Date.now() - saved.at < 2 * 60 * 60 * 1000){
-    reguJoinRoom(code, username);
-  } else {
+  var session = reguReadSession(); /* kedaluwarsa / rusak = dibersihkan di sana */
+  if (code.length === 5){
+    if (session && session.code !== code){ reguClearSession(); session = null; }
+    if (session){ reguStartAutoRejoin(session); return; }
     reguShowJoin(code);
+    return;
   }
+  if (session) reguStartAutoRejoin(session);
 })();
 </script>
 </body>

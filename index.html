@@ -42,7 +42,13 @@
   .sub{
     font-family:system-ui,sans-serif; font-weight:700; font-size:15px; margin-top:14px; max-width:340px; line-height:1.45;
   }
-  .list{ display:flex; flex-direction:column; gap:16px; padding-bottom:30px; }
+  .list{ display:grid; grid-template-columns:1fr 1fr; gap:14px; padding-bottom:30px; }
+  .row:first-child{ grid-column:1 / -1; }
+  .row:not(:first-child){ flex-direction:column; }
+  .row:not(:first-child) .num{ flex:0 0 40px; border-right:none; border-bottom:3px solid var(--ink); justify-content:flex-start; padding-left:14px; font-size:18px; }
+  .row:not(:first-child) .body{ padding:12px 12px 10px; }
+  .row:not(:first-child) .name{ font-size:clamp(17px,4.8vw,23px); }
+  .row:not(:first-child) .go{ flex:0 0 38px; border-left:none; border-top:3px dashed rgba(22,19,14,.35); justify-content:flex-end; padding-right:14px; font-size:22px; }
   .row{
     display:flex; align-items:stretch; gap:0; text-decoration:none; color:var(--ink);
     background:#fffdf6; border:3px solid var(--ink); box-shadow:6px 6px 0 var(--ink);

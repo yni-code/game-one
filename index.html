@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Game One — Pilih Game</title>
+<meta name="description" content="Kumpulan game: Kuis Tebak Logo, Flappy Hero, Flappy Face, Capit Boneka 3D, Duel Istana.">
+<style>
+  * { margin:0; padding:0; box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+  body {
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    background: radial-gradient(120% 90% at 50% 0%, #14532d 0%, #052e16 55%, #02120a 100%);
+    color:#f0fdf4; min-height:100vh; padding:28px 16px 40px;
+  }
+  .wrap { max-width:640px; margin:0 auto; }
+  header { text-align:center; margin-bottom:26px; }
+  .badge { display:inline-block; background:#16a34a; color:#fff; font-weight:800; font-size:12px;
+    letter-spacing:.14em; padding:5px 14px; border-radius:999px; text-transform:uppercase; }
+  h1 { font-size:clamp(34px,8vw,52px); font-weight:900; line-height:1.05; margin:12px 0 8px; }
+  h1 .accent { color:#4ade80; }
+  .sub { color:#bbf7d0; font-size:15px; }
+  .grid { display:grid; grid-template-columns:1fr; gap:14px; }
+  @media (min-width:560px){ .grid{ grid-template-columns:1fr 1fr; } .card.featured{ grid-column:1 / -1; } }
+  .card {
+    display:flex; gap:14px; align-items:center; text-decoration:none; color:inherit;
+    background:rgba(255,255,255,.06); border:1px solid rgba(255,255,255,.12);
+    border-radius:20px; padding:18px; transition:transform .15s, background .15s, border-color .15s;
+  }
+  .card:hover, .card:active { transform:translateY(-2px); background:rgba(255,255,255,.1); border-color:#4ade80; }
+  .icon { font-size:40px; width:64px; height:64px; flex:0 0 64px; display:flex; align-items:center; justify-content:center;
+    background:rgba(0,0,0,.28); border-radius:16px; }
+  .card.featured .icon { font-size:48px; width:76px; height:76px; flex-basis:76px; }
+  .name { font-size:19px; font-weight:800; line-height:1.2; }
+  .card.featured .name { font-size:23px; }
+  .desc { color:#bbf7d0; font-size:13.5px; line-height:1.45; margin-top:4px; }
+  .play { margin-left:auto; flex:0 0 auto; background:#16a34a; color:#fff; font-weight:800; font-size:13px;
+    padding:9px 16px; border-radius:999px; }
+  .tag { display:inline-block; background:#facc15; color:#422006; font-size:10.5px; font-weight:900;
+    letter-spacing:.08em; padding:2px 8px; border-radius:999px; vertical-align:2px; margin-left:6px; }
+  footer { text-align:center; color:#86efac; font-size:12.5px; margin-top:28px; opacity:.75; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <span class="badge">🎮 Game One</span>
+    <h1>Pilih <span class="accent">Game</span>-mu</h1>
+    <p class="sub">Enam game, satu link. Tap buat main!</p>
+  </header>
+
+  <div class="grid">
+    <a class="card featured" href="kuis-tebak-logo.html">
+      <div class="icon">🛡️</div>
+      <div>
+        <div class="name">Kuis Tebak Logo<span class="tag">BARU</span></div>
+        <div class="desc">Tebak klub Liga Indonesia dari potongan logonya. Main sendiri atau main regu bareng teman pakai QR code!</div>
+      </div>
+      <span class="play">MAIN ▶</span>
+    </a>
+
+    <a class="card" href="super.html">
+      <div class="icon">🦸</div>
+      <div>
+        <div class="name">Flappy Hero</div>
+        <div class="desc">Terbang ambil bolanya, kumpulin poin, hindari burung dan bom!</div>
+      </div>
+      <span class="play">MAIN ▶</span>
+    </a>
+
+    <a class="card" href="Flappy.html">
+      <div class="icon">🐤</div>
+      <div>
+        <div class="name">Flappy Face</div>
+        <div class="desc">Yang klasik: tap buat terbang, jangan nabrak pipa.</div>
+      </div>
+      <span class="play">MAIN ▶</span>
+    </a>
+
+    <a class="card" href="flappyv2.html">
+      <div class="icon">🕊️</div>
+      <div>
+        <div class="name">Flappy Face V2</div>
+        <div class="desc">Versi kedua Flappy Face, coba bedanya.</div>
+      </div>
+      <span class="play">MAIN ▶</span>
+    </a>
+
+    <a class="card" href="capit.html">
+      <div class="icon">🧸</div>
+      <div>
+        <div class="name">Capit Boneka 3D</div>
+        <div class="desc">Mesin capit boneka 3D — arahkan, drop, dapat bonekanya!</div>
+      </div>
+      <span class="play">MAIN ▶</span>
+    </a>
+
+    <a class="card" href="duel.html">
+      <div class="icon">⚔️</div>
+      <div>
+        <div class="name">Duel Istana</div>
+        <div class="desc">John vs Husein. Lawan CPU atau 2 pemain, menang 2 ronde!</div>
+      </div>
+      <span class="play">MAIN ▶</span>
+    </a>
+  </div>
+
+  <footer>game-one · dibuat buat seru-seruan 🏆</footer>
+</div>
+</body>
+</html>

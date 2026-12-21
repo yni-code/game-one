@@ -429,6 +429,25 @@
   .podium .spot.s2 .block{height:86px; background:linear-gradient(180deg,#94a3b8,#64748b)}
   .podium .spot.s3 .block{height:64px; background:linear-gradient(180deg,#d08a4e,#92400e)}
   .board-row .who .off-tag{color:var(--muted); font-size:.75rem; font-weight:700; margin-left:8px}
+  /* poin kecepatan regu: tangga 100-80-60-40-20 + perolehan per soal */
+  .speed-rule{background:var(--surface2); border:1px solid var(--line); border-radius:14px; padding:12px 14px; margin-top:14px}
+  .speed-rule .speed-title{font-weight:800}
+  .speed-rule p{margin:8px 0 0; color:var(--muted); font-size:.9rem; line-height:1.5}
+  .speed-ladder{display:grid; grid-template-columns:repeat(6,1fr); gap:6px; margin-top:10px}
+  @media(max-width:480px){ .speed-ladder{grid-template-columns:repeat(3,1fr)} }
+  .speed-ladder span{background:var(--surface); border:1px solid var(--line); border-radius:10px; padding:6px 2px 7px; text-align:center}
+  .speed-ladder small{display:block; color:var(--muted); font-size:.65rem; font-weight:800; text-transform:uppercase; letter-spacing:.04em}
+  .speed-ladder b{font-family:"Barlow Condensed",sans-serif; font-size:1.55rem; line-height:1}
+  .speed-ladder span:first-child{background:#f5b301; border-color:#f5b301; color:#4a3200}
+  .speed-ladder span:first-child small{color:#6b4a00}
+  .board-row .gain{
+    margin-left:auto; flex:0 0 auto; text-align:center; min-width:70px;
+    padding:4px 8px; border-radius:12px; background:var(--good-bg); color:var(--good);
+  }
+  .board-row .gain.zero{background:var(--surface2); color:var(--muted)}
+  .board-row .gain b{font-family:"Barlow Condensed",sans-serif; font-size:1.35rem; line-height:1}
+  .board-row .gain small{display:block; font-size:.63rem; font-weight:800; text-transform:uppercase; letter-spacing:.03em; white-space:nowrap}
+  .board-row .gain + .pts{margin-left:0; min-width:56px}
   .board-row .pts small{white-space:nowrap}
   .timer-label .t-text{color:var(--ink)}
   .timer.danger .timer-label .t-text{color:var(--red)}
@@ -445,14 +464,14 @@
   <section id="home">
     <div class="hero">
       <h1>Tebak Logo<br>Klub <span class="accent">Indonesia</span></h1>
-      <p>Tiap soal cuma menampilkan <b>satu detail kecil dari logo</b> klub musim 2026/27 — bintangnya, melatinya, ekor hiunya, lotusnya — dipisahkan dari logonya dan ditampilkan besar-besaran. Tanpa nama klubnya — dan <b>tiap klub punya 5 detail berbeda</b> yang diacak, jadi main ulang tidak bisa cuma menghafal satu gambar. Tugasmu menebak itu bagian dari logo klub yang mana. <b>Jawaban benar = 1 poin</b>, dan waktunya mepet: <b>8 detik per soal — kehabisan waktu = 0 poin</b> dan langsung lanjut ke soal berikutnya. Isi username buat main sendiri atau join room; kalau cuma mau membuka room regu, langsung aja tanpa username.</p>
+      <p>Tiap soal cuma menampilkan <b>satu detail kecil dari logo</b> klub musim 2026/27 — bintangnya, melatinya, ekor hiunya, lotusnya — dipisahkan dari logonya dan ditampilkan besar-besaran. Tanpa nama klubnya — dan <b>tiap klub punya 5 detail berbeda</b> yang diacak, jadi main ulang tidak bisa cuma menghafal satu gambar. Tugasmu menebak itu bagian dari logo klub yang mana. <b>Main sendiri, benar = 1 poin; Main Regu, yang benar tercepat dapat 100 poin</b> (lalu 80, 60, 40, 20). Waktunya mepet: <b>8 detik per soal — kehabisan waktu = 0 poin</b> dan langsung lanjut ke soal berikutnya. Isi username buat main sendiri atau join room; kalau cuma mau membuka room regu, langsung aja tanpa username.</p>
       <div class="tiles" id="heroTiles" aria-hidden="true"></div>
     </div>
 
 
     <div class="name-card" id="nameCard">
       <h2>Siapa namamu?</h2>
-      <p>Username ini buat <b>main sendiri</b> dan <b>join room</b> — nama ini yang tampil di klasemen, jawaban benar dapat <b>1 poin</b>. Cuma mau <b>membuka room</b> buat teman-teman? Langsung pilih Main Regu di bawah, host tidak perlu username dan tidak ikut main.</p>
+      <p>Username ini buat <b>main sendiri</b> dan <b>join room</b> — nama ini yang tampil di klasemen (main sendiri: benar = <b>1 poin</b>; main regu: <b>poin kecepatan 100–20</b>). Cuma mau <b>membuka room</b> buat teman-teman? Langsung pilih Main Regu di bawah, host tidak perlu username dan tidak ikut main.</p>
       <form class="name-row" id="nameForm">
         <input id="nameInput" type="text" maxlength="14" autocomplete="off" autocapitalize="words"
                placeholder="Username (maks 14 karakter)" aria-label="Username">
@@ -481,12 +500,12 @@
         <button class="choice" id="soloChoiceBtn" type="button">
           <span class="big-ico" aria-hidden="true">🎯</span>
           <h3>Main Sendiri</h3>
-          <p>Pilih liga, tebak 8 detik per soal, poinmu masuk klasemen online tiap mode.</p>
+          <p>Pilih liga, tebak 8 detik per soal, jawaban benar = 1 poin dan masuk klasemen online tiap mode.</p>
         </button>
         <button class="choice regu-choice" id="reguChoiceBtn" type="button">
           <span class="big-ico" aria-hidden="true">👥</span>
           <h3>Main Regu<span class="new-tag">BARU</span></h3>
-          <p>Buat room tanpa username (host cuma presenter, tidak ikut main), teman-teman scan QR buat join, lalu semua pemain jawab soal yang sama serentak. Poin terbanyak naik podium.</p>
+          <p>Buat room tanpa username (host cuma presenter, tidak ikut main), teman-teman scan QR buat join, lalu semua pemain jawab soal yang sama serentak. <b>Balapan kecepatan:</b> benar tercepat 100 poin, lalu 80 / 60 / 40 / 20 (keenam dan seterusnya tetap 20), salah atau kehabisan waktu 0. Total terbanyak naik podium.</p>
         </button>
       </div>
     </div>
@@ -1212,6 +1231,26 @@ var REGU_MAX_PLAYERS = 40;
 var REGU_COUNTDOWN_MS = 3200;
 var REGU_REVEAL_MS = 3600;
 var REGU_GRACE_MS = 900;
+/* Poin Main Regu = balapan kecepatan, BUKAN 1 poin seperti solo.
+   Hanya jawaban BENAR yang diurutkan dari yang paling cepat:
+   ke-1 100, ke-2 80, ke-3 60, ke-4 40, ke-5 20, ke-6 dst tetap 20.
+   Salah / timeout = 0 dan tidak menggeser urutan yang benar. */
+var REGU_SPEED_POINTS = [100, 80, 60, 40, 20];
+function reguSpeedPoints(rankIdx){
+  return REGU_SPEED_POINTS[Math.min(rankIdx, REGU_SPEED_POINTS.length - 1)];
+}
+function reguSpeedRuleHtml(){
+  var labels = ["Tercepat 1", "Ke-2", "Ke-3", "Ke-4", "Ke-5"];
+  return '<div class="speed-rule"><span class="speed-title">🏁 Balapan kecepatan — poin per soal</span>' +
+    '<div class="speed-ladder">' +
+    REGU_SPEED_POINTS.map(function(pts, i){
+      return '<span><small>' + labels[i] + '</small><b>' + pts + '</b></span>';
+    }).join("") +
+    '<span><small>Ke-6 dst</small><b>20</b></span></div>' +
+    '<p>Hanya yang menjawab <b>benar</b> yang dapat poin, diurutkan dari yang paling cepat. ' +
+    'Salah atau kehabisan waktu = <b>0 poin</b> dan tidak menggeser urutan yang benar. ' +
+    'Jadi benar saja belum cukup — harus cepat juga.</p></div>';
+}
 var regu = null;      /* sesi room yang sedang berjalan (host atau pemain) */
 var reguSb = null;    /* klien Supabase, dibuat sekali saat pertama dipakai */
 
@@ -1262,13 +1301,13 @@ function reguShowMenu(){
   reguBody().innerHTML =
     '<div class="regu-head"><h2>👥 Main Regu</h2><span style="flex:1"></span>' +
     '<button class="quit" id="rBackHome" type="button">Kembali</button></div>' +
-    '<p class="section-sub">Satu orang bikin room, yang lain scan QR atau masukkan kode. Semua dapat soal yang sama, serentak, 8 detik per soal. Benar = 1 poin, poin terbanyak naik podium.</p>' +
+    '<p class="section-sub">Satu orang bikin room, yang lain scan QR atau masukkan kode. Semua dapat soal yang sama, serentak, 8 detik per soal — dan poinnya balapan kecepatan: benar tercepat 100, lalu 80 / 60 / 40 / 20. Total terbanyak naik podium.</p>' +
     '<div class="play-choice">' +
       '<button class="choice regu-choice" id="rCreateBtn" type="button"><span class="big-ico" aria-hidden="true">🏟️</span>' +
       '<h3>Buat Room</h3><p>Kamu jadi presenter: pilih liga dan jumlah soal, lalu bagikan QR + kode room. Tanpa username — host tidak ikut menjawab dan namanya tidak ada di klasemen.</p></button>' +
       '<button class="choice" id="rJoinBtn" type="button"><span class="big-ico" aria-hidden="true">📷</span>' +
       '<h3>Join Room</h3><p>Sudah dapat kode dari host? Masukkan kodenya di sini — atau scan QR-nya, nanti langsung diarahkan masuk.</p></button>' +
-    '</div>';
+    '</div>' + reguSpeedRuleHtml();
   $("rBackHome").addEventListener("click", function(){ show("home"); });
   $("rCreateBtn").addEventListener("click", function(){ reguShowCreate(); });
   $("rJoinBtn").addEventListener("click", function(){ reguShowJoin(""); });
@@ -1294,7 +1333,7 @@ function reguShowCreate(){
       '<p class="sub">🎤 <b>Kamu presenter-nya.</b> Tidak perlu username: namamu tidak tampil di daftar pemain, kamu tidak ikut menjawab, dan klasemen/podium isinya cuma pemain yang join. Layar ini menampilkan soal, timer, dan klasemen buat ditonton bareng.</p>' +
       '<span class="field-label">Liga</span><div class="pill-row" id="rModes"></div>' +
       '<span class="field-label">Jumlah soal</span><div class="pill-row" id="rCounts"></div>' +
-      '<p class="sub">Semua pemain dapat soal yang sama, urutan yang sama, 8 detik per soal. Jawaban benar = 1 poin.</p>' +
+      '<p class="sub">Semua pemain dapat soal yang sama, urutan yang sama, 8 detik per soal. Poinnya balapan kecepatan: yang benar tercepat <b>100</b>, lalu <b>80 / 60 / 40 / 20</b> (keenam dan seterusnya tetap 20), salah atau kehabisan waktu <b>0</b>.</p>' +
       '<p class="name-err" id="rErr" hidden></p>' +
       '<div class="regu-actions"><button class="btn red" id="rGo" type="button">Buat room &amp; tampilkan QR</button></div>' +
     '</div>';
@@ -1702,7 +1741,10 @@ function reguHostAnswer(pid, round, qIdx, choice, ms){
   h.answers[pid] = {
     choice: choice,
     ms: Math.max(0, Math.min(QUESTION_MS, Math.round(ms) || 0)),
-    correct: q.options[choice] === q.club
+    correct: q.options[choice] === q.club,
+    /* nomor urut terima di host: penentu kalau waktu jawab dua pemain
+       persis sama / nyaris bersamaan */
+    seq: (h.answerSeq = (h.answerSeq || 0) + 1)
   };
   reguHostProgress();
   reguHostMaybeEndQuestion();
@@ -1722,16 +1764,34 @@ function reguHostEndQuestion(){
   if (!regu || !regu.host) return;
   var h = regu.host;
   if (h.phase !== "question") return;
+  /* Balapan kecepatan: host otoritasnya. Hanya jawaban benar yang
+     diurutkan — dari waktu menjawab tercepat, dan kalau waktunya
+     persis sama, yang jawabannya lebih dulu diterima host di depan.
+     Ke-1 100, ke-2 80, ke-3 60, ke-4 40, ke-5 20, ke-6 dst tetap 20.
+     Salah / timeout 0 poin dan tidak menggeser urutan yang benar. */
+  var gains = {};
+  Object.keys(h.players).filter(function(pid){
+    return h.answers[pid] && h.answers[pid].correct;
+  }).sort(function(x, y){
+    var a = h.answers[x], b = h.answers[y];
+    if (a.ms !== b.ms) return a.ms - b.ms;
+    return (a.seq || 0) - (b.seq || 0);
+  }).forEach(function(pid, i){
+    gains[pid] = { points: reguSpeedPoints(i), speedRank: i + 1 };
+  });
   var results = {};
   Object.keys(h.players).forEach(function(pid){
     var a = h.answers[pid];
+    var g = gains[pid] || { points: 0, speedRank: 0 };
+    h.players[pid].score += g.points; /* total = akumulasi poin kecepatan */
     if (a){
-      if (a.correct) h.players[pid].score++;
       h.players[pid].totalMs += a.ms;
-      results[pid] = { choice: a.choice, correct: a.correct, timedOut: false, ms: a.ms };
+      results[pid] = { choice: a.choice, correct: a.correct, timedOut: false, ms: a.ms,
+        points: g.points, speedRank: g.speedRank };
     } else {
       h.players[pid].totalMs += QUESTION_MS;
-      results[pid] = { choice: null, correct: false, timedOut: true, ms: QUESTION_MS };
+      results[pid] = { choice: null, correct: false, timedOut: true, ms: QUESTION_MS,
+        points: 0, speedRank: 0 };
     }
   });
   h.results = results;
@@ -1821,7 +1881,7 @@ function reguSanitizeState(raw){
       pid: p.pid,
       name: String(p.name == null ? "Pemain" : p.name).slice(0, 20),
       host: !!p.host, online: !!p.online,
-      score: reguInt(p.score, 0, CLUBS.length, 0),
+      score: reguInt(p.score, 0, CLUBS.length * 100, 0), /* poin kecepatan: maks 100/soal */
       totalMs: reguInt(p.totalMs, 0, 3600000, 0)
     });
   });
@@ -1846,10 +1906,13 @@ function reguSanitizeState(raw){
     players.forEach(function(p){
       var r = raw.results[p.pid];
       if (!r || typeof r !== "object") return;
+      var pts = reguInt(r.points, 0, 100, 0);
       results[p.pid] = {
         choice: (r.choice === null || r.choice === undefined) ? null : reguInt(r.choice, 0, 3, null),
         correct: !!r.correct, timedOut: !!r.timedOut,
-        ms: reguInt(r.ms, 0, QUESTION_MS, 0)
+        ms: reguInt(r.ms, 0, QUESTION_MS, 0),
+        points: [0, 20, 40, 60, 80, 100].indexOf(pts) === -1 ? 0 : pts,
+        speedRank: reguInt(r.speedRank, 0, REGU_MAX_PLAYERS, 0)
       };
     });
   }
@@ -1939,7 +2002,7 @@ function reguRenderLobby(state){
         (isHost ? '<button class="btn red" id="rStart" type="button"' + (online < 1 ? ' disabled' : '') + '>' +
           (online < 1 ? 'Menunggu pemain join…' : '▶️ Mulai — ' + online + ' pemain') + '</button>' : "") +
         '<button class="btn ghost" id="rLeave" type="button">' + (isHost ? "Batalkan room" : "Keluar") + '</button>' +
-      '</div></div>';
+      '</div>' + reguSpeedRuleHtml() + '</div>';
 
   if (isHost){
     var qrBox = $("rQr");
@@ -1967,7 +2030,7 @@ function reguRenderCountdown(state){
   reguBody().innerHTML =
     '<div class="countdown-box"><div class="num" id="rCountNum">3</div>' +
     '<p>' + reguEsc(MODES[state.mode].label) + ' · ' + state.total + ' soal · ' +
-    state.players.filter(function(p){ return p.online; }).length + ' pemain<br>Soal pertama datang…</p></div>';
+    state.players.filter(function(p){ return p.online; }).length + ' pemain<br>🏁 Benar tercepat = 100 poin. Soal pertama datang…</p></div>';
   function paint(){
     var el = $("rCountNum");
     if (!el) return;
@@ -2081,11 +2144,15 @@ function reguBoardRows(state, pids, showTime){
     var p = reguPlayerByPid(state, pid);
     if (!p) return "";
     var rank = state.standings.indexOf(pid) + 1;
+    var r = state.results ? state.results[pid] : null;
+    var gain = r ? '<span class="gain' + (r.points > 0 ? "" : " zero") + '"><b>+' + r.points + '</b><small>' +
+      (r.correct ? (r.speedRank ? "tercepat " + r.speedRank : "benar") : r.timedOut ? "waktu habis" : "salah") +
+      '</small></span>' : "";
     return '<div class="board-row' + (pid === playerId ? " me" : "") + '">' +
       '<span class="rank' + (rank <= 3 ? " r" + rank : "") + '">' + rank + '</span>' +
       '<span class="who">' + reguEsc(p.name) +
         (pid === playerId ? '<span class="you">KAMU</span>' : "") +
-        (p.online ? "" : '<span class="off-tag">offline</span>') + '</span>' +
+        (p.online ? "" : '<span class="off-tag">offline</span>') + '</span>' + gain +
       '<span class="pts"><b>' + p.score + '</b><small>poin' +
         (showTime ? ' · ' + (p.totalMs / 1000).toFixed(1).replace(".", ",") + ' dtk' : '') +
       '</small></span></div>';
@@ -2099,17 +2166,27 @@ function reguRenderReveal(state){
   var nCorrect = state.players.filter(function(p){
     return state.results && state.results[p.pid] && state.results[p.pid].correct;
   }).length;
+  var fastest = null;
+  state.players.forEach(function(p){
+    var r = state.results && state.results[p.pid];
+    if (r && r.speedRank === 1) fastest = p;
+  });
   var verdict = regu.role === "host"
     ? '<b>Jawabannya: ' + reguEsc(club.name) + '</b> (' + reguEsc(LEAGUE_LABEL[club.league]) + '). ' +
-      nCorrect + ' dari ' + state.players.length + ' pemain menjawab benar.'
+      nCorrect + ' dari ' + state.players.length + ' pemain menjawab benar' +
+      (fastest ? ' — tercepat <b>' + reguEsc(fastest.name) + ' +100 🏁</b>.' : '.')
     : !mine || mine.timedOut
-    ? '<b>⏰ Waktu habis.</b> 0 poin — ini elemen dari logo <b>' + reguEsc(club.name) + '</b>.'
+    ? '<b>⏰ Waktu habis. +0 poin.</b> Ini elemen dari logo <b>' + reguEsc(club.name) + '</b>.'
     : mine.correct
-      ? '<b>Betul! +1 poin 🎉</b> Itu elemen dari logo <b>' + reguEsc(club.name) + '</b> (' + reguEsc(LEAGUE_LABEL[club.league]) + ').'
-      : '<b>Kurang tepat.</b> 0 poin — ini elemen dari logo <b>' + reguEsc(club.name) + '</b> (' + reguEsc(LEAGUE_LABEL[club.league]) + ').';
+      ? '<b>Betul! +' + mine.points + ' poin 🎉</b> Kamu ' +
+        (mine.speedRank === 1 ? '<b>yang tercepat</b>' : 'tercepat <b>ke-' + mine.speedRank + '</b>') +
+        ' menjawab benar (' + (mine.ms / 1000).toFixed(1).replace(".", ",") + ' detik). Itu elemen dari logo <b>' +
+        reguEsc(club.name) + '</b> (' + reguEsc(LEAGUE_LABEL[club.league]) + ').'
+      : '<b>Kurang tepat. +0 poin.</b> Ini elemen dari logo <b>' + reguEsc(club.name) + '</b> (' + reguEsc(LEAGUE_LABEL[club.league]) + ').';
 
-  var top = state.standings.slice(0, 5);
-  var rows = top.slice();
+  /* host presenter menampilkan perolehan SEMUA pemain soal ini;
+     pemain cukup 5 teratas + dirinya sendiri */
+  var rows = regu.role === "host" ? state.standings.slice() : state.standings.slice(0, 5);
   if (rows.indexOf(playerId) === -1 && reguMe(state)) rows.push(playerId);
   var myRank = state.standings.indexOf(playerId) + 1;
 
@@ -2125,6 +2202,7 @@ function reguRenderReveal(state){
       '</div></div>' +
     '<h2 class="section-title">Klasemen sementara</h2>' +
     '<p class="section-sub">' + (myRank ? 'Kamu peringkat <b>' + myRank + '</b> dari ' + state.players.length + '. ' : '') +
+      'Angka +poin itu perolehan soal ini, angka besarnya total. ' +
       (last ? 'Menghitung podium…' : 'Soal berikutnya sebentar lagi, serentak lagi…') + '</p>' +
     '<div class="board-list">' + reguBoardRows(state, rows, false) + '</div>';
 
@@ -2160,12 +2238,12 @@ function reguRenderFinal(state){
     '<div class="result-card">' +
       '<div class="mode-name">👥 Room ' + reguEsc(state.code) + ' · ' + reguEsc(MODES[state.mode].label) + ' · ' + state.total + ' soal</div>' +
       '<h2 style="font-size:1.9rem;margin-top:14px">🏆 Juaranya: ' + reguEsc(winner ? winner.name : "-") + '</h2>' +
-      '<p>' + (winner ? winner.score + ' poin dari ' + state.total + ' soal.' : '') +
+      '<p>' + (winner ? winner.score + ' poin kecepatan dari ' + state.total + ' soal (maks 100 per soal).' : '') +
       ' Seri ditentukan dari total waktu menjawab tercepat.</p>' +
     '</div>' +
     '<div class="podium" style="grid-template-columns:repeat(' + Math.max(order.length, 1) + ',1fr)">' + podium + '</div>' +
     '<h2 class="section-title">Klasemen akhir</h2>' +
-    '<p class="section-sub">Semua pemain, urut poin terbanyak. Skor regu ini tidak masuk klasemen solo.</p>' +
+    '<p class="section-sub">Semua pemain, urut total poin kecepatan terbanyak (100 / 80 / 60 / 40 / 20 per soal). Skor regu ini tidak masuk klasemen solo.</p>' +
     '<div class="board-list" id="rFinalBoard">' + reguBoardRows(state, state.standings, true) + '</div>' +
     '<div class="regu-actions">' +
       (isHost

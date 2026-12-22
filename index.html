@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>GAME ONE — Pilih Game</title>
-<meta name="description" content="Kumpulan game: Kuis Tebak Logo, Super Prans, Burung Prans, Capit Boneka 3D, Duel Istana.">
+<meta name="description" content="Kumpulan game: Kuis Tebak Logo, Kuis Tebak Pemain, Super Prans, Burung Prans, Capit Boneka 3D, Duel Istana.">
 <style>
   * { margin:0; padding:0; box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
   :root{
@@ -43,12 +43,12 @@
     font-family:system-ui,sans-serif; font-weight:700; font-size:15px; margin-top:14px; max-width:340px; line-height:1.45;
   }
   .list{ display:grid; grid-template-columns:1fr 1fr; gap:14px; padding-bottom:30px; }
-  .row:first-child{ grid-column:1 / -1; }
-  .row:not(:first-child){ flex-direction:column; }
-  .row:not(:first-child) .num{ flex:0 0 40px; border-right:none; border-bottom:3px solid var(--ink); justify-content:flex-start; padding-left:14px; font-size:18px; }
-  .row:not(:first-child) .body{ padding:12px 12px 10px; }
-  .row:not(:first-child) .name{ font-size:clamp(17px,4.8vw,23px); }
-  .row:not(:first-child) .go{ flex:0 0 38px; border-left:none; border-top:3px dashed rgba(22,19,14,.35); justify-content:flex-end; padding-right:14px; font-size:22px; }
+  .row:nth-child(-n+2){ grid-column:1 / -1; }
+  .row:nth-child(n+3){ flex-direction:column; }
+  .row:nth-child(n+3) .num{ flex:0 0 40px; border-right:none; border-bottom:3px solid var(--ink); justify-content:flex-start; padding-left:14px; font-size:18px; }
+  .row:nth-child(n+3) .body{ padding:12px 12px 10px; }
+  .row:nth-child(n+3) .name{ font-size:clamp(17px,4.8vw,23px); }
+  .row:nth-child(n+3) .go{ flex:0 0 38px; border-left:none; border-top:3px dashed rgba(22,19,14,.35); justify-content:flex-end; padding-right:14px; font-size:22px; }
   .row{
     display:flex; align-items:stretch; gap:0; text-decoration:none; color:var(--ink);
     background:#fffdf6; border:3px solid var(--ink); box-shadow:6px 6px 0 var(--ink);
@@ -66,6 +66,7 @@
   .row:nth-child(3) .num{ background:var(--blue); }
   .row:nth-child(4) .num{ background:var(--purple); }
   .row:nth-child(5) .num{ background:#e07b00; }
+  .row:nth-child(6) .num{ background:#0e7490; }
   .body{ flex:1; padding:14px 14px 13px; min-width:0; }
   .name{ font-size:clamp(21px,5.6vw,30px); line-height:1.02; text-transform:uppercase; letter-spacing:-.01em; }
   .desc{ font-family:system-ui,sans-serif; font-weight:600; font-size:13.5px; line-height:1.45; margin-top:6px; color:#3d382e; }
@@ -96,7 +97,7 @@
 <div class="wrap">
   <header>
     <span class="kicker">★ ARCADE ★</span>
-    <div class="burst">5 GAME<br>1 LINK!</div>
+    <div class="burst">6 GAME<br>1 LINK!</div>
     <h1>Game<br><span class="outline">One</span><span class="red">!</span></h1>
     <p class="sub">Pilih gamenya, langsung main. Nggak pakai ribet, nggak pakai install.</p>
   </header>
@@ -110,9 +111,18 @@
       </div>
       <div class="go">→</div>
     </a>
+    <a class="row" href="kuis-tebak-pemain.html">
+      <div class="num">02</div>
+      <div class="body">
+        <div class="name">Kuis Tebak Pemain<span class="new">BARU</span></div>
+        <div class="desc">Petunjuk dibuka satu-satu, foto makin jelas. Tebak pemain Liga Indonesia &amp; Eropa, makin cepat makin besar poinnya!</div>
+      </div>
+      <div class="go">→</div>
+    </a>
+
 
     <a class="row" href="super.html">
-      <div class="num">02</div>
+      <div class="num">03</div>
       <div class="body">
         <div class="name">Super Prans</div>
         <div class="desc">Terbang ambil bolanya, kumpulin poin, hindari burung dan bom.</div>
@@ -121,7 +131,7 @@
     </a>
 
     <a class="row" href="flappyv2.html">
-      <div class="num">03</div>
+      <div class="num">04</div>
       <div class="body">
         <div class="name">Burung Prans</div>
         <div class="desc">Tap buat terbang, jangan nabrak pipa. Sesimpel itu, sesusah itu.</div>
@@ -130,7 +140,7 @@
     </a>
 
     <a class="row" href="capit.html">
-      <div class="num">04</div>
+      <div class="num">05</div>
       <div class="body">
         <div class="name">Capit Boneka 3D</div>
         <div class="desc">Mesin capit boneka 3D — arahkan, drop, bawa pulang bonekanya.</div>
@@ -139,7 +149,7 @@
     </a>
 
     <a class="row" href="duel.html">
-      <div class="num">05</div>
+      <div class="num">06</div>
       <div class="body">
         <div class="name">Duel Istana</div>
         <div class="desc">John vs Husein. Lawan CPU atau 2 pemain, menang 2 ronde.</div>
@@ -149,6 +159,6 @@
   </nav>
 </div>
 
-<div class="marquee"><span>★ Main sekarang ★ Kuis Tebak Logo ★ Super Prans ★ Burung Prans ★ Capit Boneka ★ Duel Istana ★ Main sekarang ★ Kuis Tebak Logo ★ Super Prans ★ Burung Prans ★ Capit Boneka ★ Duel Istana&nbsp;</span></div>
+<div class="marquee"><span>★ Main sekarang ★ Kuis Tebak Logo ★ Kuis Tebak Pemain ★ Super Prans ★ Burung Prans ★ Capit Boneka ★ Duel Istana ★ Main sekarang ★ Kuis Tebak Logo ★ Kuis Tebak Pemain ★ Super Prans ★ Burung Prans ★ Capit Boneka ★ Duel Istana&nbsp;</span></div>
 </body>
 </html>
